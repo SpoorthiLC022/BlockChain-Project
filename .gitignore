@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Build outputs
+dist/
+**/dist/
+build/
+coverage/
+.cache/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Blockchain artifacts & cache
+artifacts/
+cache/
+PureMark/blockchain/artifacts/
+PureMark/blockchain/cache/
+
+# Uploads
+uploads/
+
+# Archives & Docs
+*.zip
+*.pdf

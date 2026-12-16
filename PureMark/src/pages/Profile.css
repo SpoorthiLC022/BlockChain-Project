@@ -1,0 +1,264 @@
+/* ── Profile Page ─────────────────────────────────────────────── */
+.profile-wrapper {
+  padding: 2rem 1.5rem 5rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.profile-page-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+.profile-page-header h1 { font-size: 2.4rem; margin-bottom: 0.4rem; }
+.profile-page-header p  { color: var(--text-muted); }
+
+/* ── Two-column grid ── */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* ── Sidebar card ── */
+.profile-sidebar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.avatar-ring {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-primary);
+  background: rgba(212, 175, 55, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.2rem;
+  box-shadow: 0 0 24px rgba(212, 175, 55, 0.2);
+  transition: box-shadow 0.3s;
+}
+.avatar-ring:hover { box-shadow: 0 0 36px rgba(212, 175, 55, 0.35); }
+
+.sidebar-name {
+  font-size: 1.3rem;
+  margin-bottom: 0.6rem;
+  word-break: break-word;
+}
+
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--gold-primary);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 20px;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.last-updated {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  margin-top: 0.8rem;
+}
+
+/* ── Main panel ── */
+.profile-main {
+  padding: 2.5rem;
+}
+
+.profile-main-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.8rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.profile-main-header h2 { margin: 0; font-size: 1.4rem; }
+
+/* ── Cancel button (header) ── */
+.cancel-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.88rem;
+  transition: color 0.2s;
+}
+.cancel-btn:hover:not(:disabled) { color: #f87171; }
+.cancel-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Feedback messages ── */
+.feedback-box {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+}
+.feedback-box.success {
+  background: rgba(74, 222, 128, 0.1);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.25);
+}
+.feedback-box.error {
+  background: rgba(248, 113, 113, 0.1);
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.25);
+}
+
+/* ── Fieldsets ── */
+.profile-fieldset {
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 12px;
+  padding: 1.6rem 1.5rem 1.2rem;
+  margin-bottom: 1.5rem;
+}
+.profile-fieldset legend {
+  padding: 0 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.security-fieldset { border-color: rgba(212, 175, 55, 0.15); }
+.security-fieldset legend { color: var(--gold-primary); }
+
+.fieldset-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 1.2rem;
+}
+
+/* ── Form rows ── */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+}
+.form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+.form-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Editable inputs get gold border on focus */
+.form-input.editable:focus {
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+}
+
+/* Read-only inputs look like plain text */
+.form-input:disabled {
+  background: transparent;
+  border-color: rgba(255,255,255,0.06);
+  color: var(--text-main);
+  opacity: 1;
+  cursor: default;
+}
+
+/* Input error state */
+.form-input.input-error {
+  border-color: #f87171 !important;
+}
+.field-error {
+  font-size: 0.78rem;
+  color: #f87171;
+  margin-top: 0.25rem;
+}
+
+/* ── Password input wrapper ── */
+.pwd-group { position: relative; }
+.pwd-input-wrap { position: relative; }
+.pwd-input-wrap .form-input { padding-right: 2.8rem; }
+.pwd-toggle {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s;
+}
+.pwd-toggle:hover { color: var(--gold-primary); }
+
+/* ── Strength bar ── */
+.strength-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.strength-segment {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  transition: background 0.35s;
+}
+.strength-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-left: 6px;
+  min-width: 40px;
+  transition: color 0.35s;
+}
+
+/* ── Form actions ── */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+/* ── Shared utils ── */
+.w-100  { width: 100%; }
+.mt-4   { margin-top: 1.5rem; }
+.flex-center-gap { display: flex; align-items: center; gap: 0.4rem; }
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .profile-grid { grid-template-columns: 1fr; }
+  .profile-main { padding: 1.8rem 1.2rem; }
+  .form-row { grid-template-columns: 1fr; }
+  .form-actions { flex-direction: column-reverse; }
+  .form-actions .btn { width: 100%; justify-content: center; }
+}

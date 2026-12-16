@@ -1,0 +1,248 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+
+:root {
+  /* Premium HSL Color Palette */
+  --bg-carbon-950: hsl(240, 10%, 4%);    /* Deepest luxury black canvas */
+  --bg-carbon-900: hsl(240, 10%, 6%);    /* Standard container background */
+  --bg-carbon-800: hsl(240, 10%, 10%);   /* Raised elevated elements */
+  
+  /* Restrained Champagne Gold Scales */
+  --gold-primary: hsl(45, 65%, 52%);     /* Deep rich champagne gold */
+  --gold-light: hsl(45, 75%, 72%);       /* Brilliant highlights */
+  --gold-dark: hsl(45, 55%, 36%);        /* Understated warm shadow */
+  --gold-glow: hsla(45, 65%, 52%, 0.05);  /* Faint gold aura glow */
+  
+  /* Text Contrast Hierarchy */
+  --text-main: hsl(0, 0%, 96%);          /* Pure silk white */
+  --text-muted: hsl(240, 6%, 64%);       /* Clean readable slate gray */
+  --text-dim: hsl(240, 4%, 44%);         /* Low-contrast technical labels */
+  
+  /* Luxury 0.5px Glassmorphic Specifications */
+  --glass-bg: rgba(9, 9, 10, 0.78);
+  --glass-border: hsla(45, 60%, 52%, 0.12);
+  --glass-border-glow: hsla(45, 70%, 72%, 0.38);
+  --glass-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.85);
+
+  /* Perfect Typography Pairing */
+  --font-heading: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  
+  /* Strict Spacing Baseline Grid */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem;  /* 8px */
+  --space-3: 1rem;    /* 16px */
+  --space-4: 1.5rem;  /* 24px */
+  --space-5: 2rem;    /* 32px */
+  --space-6: 3rem;    /* 48px */
+  --space-7: 4rem;    /* 64px */
+  --space-8: 6rem;    /* 96px */
+  
+  /* Rigid Corner Radii System */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Elegant scrollbar control */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-dark) var(--bg-carbon-950);
+  background-color: var(--bg-carbon-950);
+}
+
+body {
+  background-color: var(--bg-carbon-950);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Strict Typography Rhythm */
+h1, h2 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--gold-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+h3, h4, h5, h6 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+a {
+  color: var(--text-main);
+  text-decoration: none;
+  transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+a:hover {
+  color: var(--gold-primary);
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+}
+
+/* Unified luxury glass panels */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+              border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+              box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-panel:hover {
+  transform: translateY(-4px);
+  border-color: var(--glass-border-glow);
+  box-shadow: 0 20px 48px -8px rgba(212, 175, 55, 0.08), var(--glass-shadow);
+}
+
+/* Tactile design-engineered button scales */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.65rem 1.5rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+  color: hsl(240, 10%, 4%);
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.18);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-primary));
+  box-shadow: 0 6px 24px rgba(212, 175, 55, 0.32);
+  transform: translateY(-2px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--gold-primary);
+  border-color: var(--gold-primary);
+}
+
+.btn-outline:hover {
+  background: var(--gold-glow);
+  border-color: var(--gold-light);
+  transform: translateY(-2px);
+}
+
+.btn-outline:active {
+  transform: translateY(0);
+}
+
+/* Premium low-contrast form systems */
+.form-group {
+  margin-bottom: var(--space-4);
+}
+
+.form-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: rgba(9, 9, 10, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+              background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.form-input:focus {
+  outline: none;
+  background: rgba(9, 9, 10, 0.95);
+  border-color: var(--gold-primary);
+}
+
+/* Monospace font styles */
+.font-mono {
+  font-family: var(--font-mono) !important;
+}
+
+/* Base animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Standard pages structure */
+.page-header {
+  text-align: center;
+  margin-bottom: var(--space-6);
+}
+
+.page-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: var(--space-2);
+}
+
+.page-header p {
+  color: var(--text-muted);
+  max-width: 600px;
+  margin: 0 auto;
+}
