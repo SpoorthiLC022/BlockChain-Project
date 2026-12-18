@@ -4,6 +4,16 @@ PureMark is a decentralized web application (dApp) that eliminates counterfeit l
 
 ---
 
+## Live Deployment & Tech Stack
+
+- **Live Website (Vercel):** [https://puremark-eight.vercel.app](https://puremark-eight.vercel.app)
+- **Smart Contract Network:** Polygon Amoy Testnet (`chainId: 80002`)
+- **Deployed `ProductRegistry` Address:** `0x71286E117089BA4bb0588168f30c7dca35Eab1e1`
+- **Tech Stack:** Solidity (`0.8.20`), Hardhat, Polygon Amoy Testnet, IPFS (Pinata proxy + deterministic fallback), React, Vite, Ethers.js, Supabase
+- **Verification Status:** Smart contract unit tests (`12 passing`), ESLint (`0` errors), and Vite production build (`npm run build`) pass locally. MetaMask wallet integration is implemented, and live wallet connection/transaction signing on the deployed website is still pending verification.
+
+---
+
 ## Repository Structure
 
 ```text
@@ -125,16 +135,16 @@ npm run build
 
 ---
 
-## Vercel Deployment
+## Vercel & Testnet Deployment
 
-`PureMark/` is configured for one-click static + serverless deployment on **Vercel**:
-
+- **Live Site:** [https://puremark-eight.vercel.app](https://puremark-eight.vercel.app)
 - **Root Directory:** `PureMark`
 - **Build Command:** `npm run build`
 - **Output Directory:** `dist`
 - **SPA Routing:** Configured in `PureMark/vercel.json` so deep links like `/verify?id=...` work on direct load and refresh.
+- **Smart Contract Deployment (Polygon Amoy):** Configure `RPC_URL` and `PRIVATE_KEY` in an untracked `PureMark/.env` file and run `npm run deploy:amoy` (updates `PureMark/src/services/contractDetails.json` with the Amoy address, ABI, and `chainId: 80002`).
 - **Zero-Config Mode:** Runs out of the box with `localStorage` persistence and deterministic SHA-256 CID fallbacks when environment variables are omitted.
 - **Optional Production Services:**
-  - **Supabase:** Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel (and apply `PureMark/supabase_rls.sql`).
+  - **Supabase:** Run `PureMark/supabase_schema.sql` followed by `PureMark/supabase_rls.sql`, then set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel.
   - **Pinata IPFS:** Set `VITE_ENABLE_IPFS_PROXY=true`, `PINATA_API_KEY`, and `PINATA_SECRET_KEY` (server-side only via `PureMark/api/pin-ipfs.js`, never exposed in client bundles).
 
