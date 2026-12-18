@@ -11,6 +11,7 @@
     "chain": "hardhat node",
     "compile": "hardhat compile",
     "deploy:local": "node blockchain/scripts/deploy.js",
+    "deploy:amoy": "node blockchain/scripts/deploy.js amoy",
     "test:contracts": "hardhat test"
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.3.4",
     "chai": "^4.5.0",
+    "dotenv": "^18.0.10",
     "eslint": "^10.2.1",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",

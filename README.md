@@ -122,3 +122,19 @@ npm run build
 - **Retailer / Seller / Customer Portals (`/dashboard`, `/history`, `/profile`)**:
   - Accept incoming shipments, execute peer-to-peer ownership transfers, filter/export CSV audit logs, and manage account profiles.
 - **Authentication (`/login`, `/signup`)**: Supports both Email/Password and cryptographic MetaMask wallet nonce-signature login.
+
+---
+
+## Vercel Deployment
+
+`PureMark/` is configured for one-click static + serverless deployment on **Vercel**:
+
+- **Root Directory:** `PureMark`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **SPA Routing:** Configured in `PureMark/vercel.json` so deep links like `/verify?id=...` work on direct load and refresh.
+- **Zero-Config Mode:** Runs out of the box with `localStorage` persistence and deterministic SHA-256 CID fallbacks when environment variables are omitted.
+- **Optional Production Services:**
+  - **Supabase:** Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel (and apply `PureMark/supabase_rls.sql`).
+  - **Pinata IPFS:** Set `VITE_ENABLE_IPFS_PROXY=true`, `PINATA_API_KEY`, and `PINATA_SECRET_KEY` (server-side only via `PureMark/api/pin-ipfs.js`, never exposed in client bundles).
+

@@ -51,24 +51,13 @@ class IpfsService {
     try {
       console.log('Pinning metadata to IPFS...', metadata);
 
-      // Check if Pinata API credentials are set (optional production setup)
-      const pinataApiKey = import.meta.env?.VITE_PINATA_API_KEY;
-      const pinataSecretKey = import.meta.env?.VITE_PINATA_SECRET_KEY;
-
-      if (pinataApiKey && pinataSecretKey) {
-        const url = 'https://api.pinata.cloud/pinning/pinJSONToIPFS';
-        const response = await axios.post(url, {
-          pinataContent: metadata,
-          pinataMetadata: { name: `PureMark_${metadata.productId}` }
-        }, {
-          headers: {
-            pinata_api_key: pinataApiKey,
-            pinata_secret_api_key: pinataSecretKey
-          }
-        });
-        
-        console.log('Successfully pinned to live IPFS Cloud. CID:', response.data.IpfsHash);
-        return response.data.IpfsHash;
+      // Optional server-side Pinata proxy (/api/pin-ipfs) so Pinata secrets never ship in client bundles
+      if (import.meta.env?.VITE_ENABLE_IPFS_PROXY === 'true') {
+        const response = await axios.post('/api/pin-ipfs', { metadata });
+        if (response.data?.IpfsHash) {
+          console.log('Successfully pinned to live IPFS Cloud. CID:', response.data.IpfsHash);
+          return response.data.IpfsHash;
+        }
       }
 
       // Zero-configuration fallback: compute cryptographically valid mock CID

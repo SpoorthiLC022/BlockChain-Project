@@ -38,6 +38,11 @@ PureMark/blockchain/cache/
 # Uploads
 uploads/
 
+# Python
+__pycache__/
+**/__pycache__/
+*.pyc
+
 # Archives & Docs
 *.zip
 *.pdf

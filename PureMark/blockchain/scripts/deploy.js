@@ -3,6 +3,7 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { ethers } from 'ethers';
+import dotenv from 'dotenv';
 
 const require = createRequire(import.meta.url);
 const solc = require('solc');
@@ -10,9 +11,12 @@ const solc = require('solc');
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-async function main() {
-  console.log('Compiling Smart Contract...');
-  
+const envPath = path.resolve(__dirname, '../../.env');
+dotenv.config({ path: envPath });
+
+const AMOY_CHAIN_ID = 80002;
+
+export function compileProductRegistry() {
   const contractPath = path.resolve(__dirname, '../contracts/ProductRegistry.sol');
   const source = fs.readFileSync(contractPath, 'utf8');
 
@@ -50,121 +54,168 @@ async function main() {
   const contractFile = output.contracts['ProductRegistry.sol'];
   const contractKey = Object.keys(contractFile)[0];
   const compiledContract = contractFile[contractKey];
-  
-  const abi = compiledContract.abi;
-  const bytecode = compiledContract.evm.bytecode.object;
 
-  console.log('Smart Contract compiled successfully!');
+  return {
+    abi: compiledContract.abi,
+    bytecode: compiledContract.evm.bytecode.object,
+  };
+}
 
-  // Define local RPC endpoints and optional L2 network configurations
-  const endpoints = [];
-  const envRpc = process.env.RPC_URL || process.env.L2_RPC_URL;
-  const envKey = process.env.PRIVATE_KEY || process.env.L2_PRIVATE_KEY;
+export function validateAmoyEnv(env = process.env) {
+  const rpcUrl = (env.RPC_URL || '').trim();
+  const privateKey = (env.PRIVATE_KEY || '').trim();
 
-  if (envRpc) {
-    console.log(`Custom L2 / Testnet RPC detected: ${envRpc}`);
-    endpoints.push(envRpc);
+  if (!rpcUrl) {
+    throw new Error(`Missing RPC_URL. Create PureMark/.env (gitignored) and set RPC_URL=https://rpc-amoy.polygon.technology`);
+  }
+  if (!privateKey) {
+    throw new Error(`Missing PRIVATE_KEY in PureMark/.env. Add your dedicated test wallet private key before deploying.`);
+  }
+  return { rpcUrl, privateKey };
+}
+
+export function assertChainId(network, expectedChainId = AMOY_CHAIN_ID) {
+  if (!network || Number(network.chainId) !== expectedChainId) {
+    throw new Error(`Wrong network: expected chainId ${expectedChainId} (Polygon Amoy), got ${network?.chainId ?? 'unknown'}.`);
+  }
+}
+
+export async function buildAmoyFeeOverrides(provider) {
+  const MIN_PRIORITY_FEE = ethers.utils.parseUnits('26', 'gwei');
+  const [feeData, latestBlock] = await Promise.all([
+    provider.getFeeData(),
+    provider.getBlock('latest'),
+  ]);
+
+  const providerPriority = feeData?.maxPriorityFeePerGas;
+  const maxPriorityFeePerGas =
+    providerPriority && providerPriority.gt(MIN_PRIORITY_FEE)
+      ? providerPriority
+      : MIN_PRIORITY_FEE;
+
+  const baseFee =
+    latestBlock?.baseFeePerGas ||
+    feeData?.lastBaseFeePerGas ||
+    feeData?.gasPrice ||
+    ethers.utils.parseUnits('30', 'gwei');
+
+  let maxFeePerGas = baseFee.mul(2).add(maxPriorityFeePerGas);
+  if (feeData?.maxFeePerGas && feeData.maxFeePerGas.gt(maxFeePerGas)) {
+    maxFeePerGas = feeData.maxFeePerGas;
   }
 
-  // Fallback to local RPC endpoints
-  endpoints.push('http://127.0.0.1:8545'); // Ganache CLI / Hardhat
-  endpoints.push('http://127.0.0.1:7545'); // Ganache GUI
+  return { maxPriorityFeePerGas, maxFeePerGas };
+}
+
+async function main() {
+  const isAmoy = process.argv.includes('amoy') || process.argv.includes('--network=amoy');
+  const isDryRun = process.argv.includes('--dry-run');
+
+  console.log('Compiling Smart Contract...');
+  const { abi, bytecode } = compileProductRegistry();
+  console.log('Smart Contract compiled successfully!');
 
   let provider;
   let signer;
   let endpointUsed = '';
 
-  for (const url of endpoints) {
-    try {
-      console.log(`Connecting to blockchain node at ${url}...`);
-      const tempProvider = new ethers.providers.JsonRpcProvider(url);
-      // Verify connection by getting network
-      await tempProvider.getNetwork();
-      provider = tempProvider;
-      endpointUsed = url;
-      console.log(`Connected to blockchain at ${url}`);
-      break;
-    } catch (e) {
-      console.log(`Could not connect to ${url}: ${e.message}`);
+  if (isAmoy) {
+    const { rpcUrl, privateKey } = validateAmoyEnv();
+    console.log(`Connecting to Polygon Amoy RPC: ${rpcUrl}...`);
+    provider = new ethers.providers.JsonRpcProvider(rpcUrl);
+    const network = await provider.getNetwork();
+    assertChainId(network, AMOY_CHAIN_ID);
+    endpointUsed = rpcUrl;
+    console.log(`Verified Polygon Amoy network (chainId: ${network.chainId}).`);
+
+    signer = new ethers.Wallet(privateKey, provider);
+    const address = await signer.getAddress();
+    const balance = await provider.getBalance(address);
+    const formattedBalance = ethers.utils.formatEther(balance);
+    console.log(`Deployer address: ${address} | Balance: ${formattedBalance} POL`);
+
+    if (balance.isZero()) {
+      throw new Error(`Deployer wallet (${address}) has 0 POL on Polygon Amoy. Fund it via a Polygon Amoy faucet before deploying.`);
     }
-  }
 
-  if (!provider) {
-    throw new Error('Failed to connect to any local or L2 blockchain RPC node. Please make sure Ganache or your testnet endpoint is configured correctly.');
-  }
-
-  if (envRpc && envKey) {
-    try {
-      console.log('Instantiating Layer-2 Wallet signer using private key...');
-      signer = new ethers.Wallet(envKey, provider);
-    } catch (err) {
-      console.error('Failed to initialize L2 signer from PRIVATE_KEY:', err.message);
-      throw err;
+    if (isDryRun) {
+      console.log('Dry run complete. Ready to deploy to Polygon Amoy.');
+      return;
     }
   } else {
-    try {
-      signer = provider.getSigner(0);
-    } catch (err) {
-      console.log('Error getting default signer from provider. Trying alternate signers...', err.message);
+    const endpoints = ['http://127.0.0.1:8545', 'http://127.0.0.1:7545'];
+    for (const url of endpoints) {
       try {
-        signer = provider.getSigner();
+        console.log(`Connecting to local blockchain node at ${url}...`);
+        const tempProvider = new ethers.providers.JsonRpcProvider(url);
+        await tempProvider.getNetwork();
+        provider = tempProvider;
+        endpointUsed = url;
+        console.log(`Connected to blockchain at ${url}`);
+        break;
       } catch (e) {
-        throw new Error('Failed to get signer from blockchain provider. Make sure your local node has unlocked accounts.');
+        console.log(`Could not connect to ${url}: ${e.message}`);
       }
     }
-  }
 
-  const address = await signer.getAddress();
-  console.log(`Deploying contract using account: ${address}`);
-
-  console.log('Deploying ProductRegistry contract...');
-  const factory = new ethers.ContractFactory(abi, bytecode, signer);
-  const contract = await factory.deploy();
-  
-  console.log('Waiting for contract deployment...');
-  await contract.deployed();
-  
-  const contractAddress = contract.address;
-  console.log(`Contract successfully deployed at: ${contractAddress}`);
-
-  let deployedBlock = 0;
-  try {
-    const deployTx = contract.deployTransaction;
-    if (deployTx) {
-      const receipt = await deployTx.wait();
-      deployedBlock = receipt.blockNumber;
-      console.log(`Contract deployed in block number: ${deployedBlock}`);
+    if (!provider) {
+      throw new Error('Failed to connect to local Hardhat/Ganache RPC node at 127.0.0.1:8545 or 7545.');
     }
-  } catch (err) {
-    console.warn('Could not retrieve deployment block height, defaulting to 0:', err.message);
+
+    signer = provider.getSigner(0);
+    if (isDryRun) {
+      console.log('Dry run complete. Ready for local deployment.');
+      return;
+    }
   }
 
-  // Details to save
+  const deployerAddress = await signer.getAddress();
+  console.log(`Deploying ProductRegistry from ${deployerAddress}...`);
+
+  const factory = new ethers.ContractFactory(abi, bytecode, signer);
+  let contract;
+  if (isAmoy) {
+    const feeOverrides = await buildAmoyFeeOverrides(provider);
+    console.log(
+      `EIP-1559 Fees -> maxPriorityFeePerGas: ${ethers.utils.formatUnits(feeOverrides.maxPriorityFeePerGas, 'gwei')} Gwei, ` +
+      `maxFeePerGas: ${ethers.utils.formatUnits(feeOverrides.maxFeePerGas, 'gwei')} Gwei`
+    );
+    contract = await factory.deploy(feeOverrides);
+  } else {
+    contract = await factory.deploy();
+  }
+  const txHash = contract.deployTransaction.hash;
+  console.log(`Deployment transaction submitted: ${txHash}`);
+
+  console.log('Waiting for transaction confirmation...');
+  await contract.deployed();
+  const receipt = await contract.deployTransaction.wait();
+
+  const contractAddress = contract.address;
+  const networkInfo = await provider.getNetwork();
+  console.log(`Contract deployed at: ${contractAddress}`);
+  console.log(`Transaction hash: ${txHash}`);
+  console.log(`Block number: ${receipt.blockNumber}`);
+
   const contractDetails = {
     address: contractAddress,
-    abi: abi,
+    chainId: Number(networkInfo.chainId),
+    abi,
     networkUrl: endpointUsed,
+    txHash,
     deployedAt: new Date().toISOString(),
-    deployedBlock: deployedBlock
+    deployedBlock: receipt.blockNumber,
   };
 
-  // Write to frontend services directory
   const frontendDetailsPath = path.resolve(__dirname, '../../src/services/contractDetails.json');
   fs.writeFileSync(frontendDetailsPath, JSON.stringify(contractDetails, null, 2));
   console.log(`Saved contract details to Frontend: ${frontendDetailsPath}`);
-
-  // Write to backend directory as well (optional but checks if directory exists to avoid crash)
-  const backendDir = path.resolve(__dirname, '../../backend');
-  if (fs.existsSync(backendDir)) {
-    const backendDetailsPath = path.join(backendDir, 'contractDetails.json');
-    fs.writeFileSync(backendDetailsPath, JSON.stringify(contractDetails, null, 2));
-    console.log(`Saved contract details to Backend: ${backendDetailsPath}`);
-  }
-  
-  console.log('\nDeployment Complete!');
 }
 
-main().catch((error) => {
-  console.error('Error during deployment:', error);
-  process.exit(1);
-});
+const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === __filename;
+if (invokedDirectly) {
+  main().catch((error) => {
+    console.error('Deployment Error:', error.message || error);
+    process.exit(1);
+  });
+}

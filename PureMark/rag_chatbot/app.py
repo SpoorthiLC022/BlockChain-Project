@@ -29,7 +29,7 @@ TOP_K = int(os.getenv("TOP_K", 5))
 # ---- Imports for Retrieval ----
 try:
     from langchain.document_loaders import DirectoryLoader, TextLoader, PyPDFLoader
-    from langchain.text_splitter import RecursiveCharacterSplitter
+    from langchain.text_splitter import RecursiveCharacterTextSplitter
     from langchain.embeddings import HuggingFaceEmbeddings, OpenAIEmbeddings
     from langchain.vectorstores import FAISS
     from langchain.llms import OpenAI, AzureOpenAI, HuggingFaceHub
@@ -59,7 +59,7 @@ def load_documents() -> list:
 
 def split_documents(docs: list) -> list:
     """Split documents into manageable chunks for embedding."""
-    splitter = RecursiveCharacterSplitter(chunk_size=1000, chunk_overlap=200)
+    splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
     return splitter.split_documents(docs)
 
 def create_vectorstore(chunks: list):

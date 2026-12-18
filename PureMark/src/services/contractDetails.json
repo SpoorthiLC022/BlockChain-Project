@@ -1,5 +1,6 @@
 {
-  "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "address": "0x71286E117089BA4bb0588168f30c7dca35Eab1e1",
+  "chainId": 80002,
   "abi": [
     {
       "inputs": [],
@@ -245,7 +246,8 @@
       "type": "function"
     }
   ],
-  "networkUrl": "http://127.0.0.1:8545",
-  "deployedAt": "2026-12-16T06:40:52.435Z",
-  "deployedBlock": 1
+  "networkUrl": "https://polygon-amoy-bor-rpc.publicnode.com",
+  "txHash": "0x1bff1e90ee74ec886fdbf294d84cef27dbac93842bf0ea5c77b067499a0aa394",
+  "deployedAt": "2026-12-18T05:31:02.934Z",
+  "deployedBlock": 55748998
 }

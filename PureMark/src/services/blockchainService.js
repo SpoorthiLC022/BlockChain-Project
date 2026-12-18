@@ -2,9 +2,9 @@ import { ethers } from 'ethers';
 import contractDetails from './contractDetails.json';
 import { getFallbackProductDetails } from '../utils/demoData';
 
-// ABI for ProductRegistry
+// ABI & contract defaults (can be overridden in Vercel via VITE_CONTRACT_ADDRESS / VITE_RPC_URL)
 const CONTRACT_ABI = contractDetails.abi;
-const CONTRACT_ADDRESS = contractDetails.address;
+const CONTRACT_ADDRESS = import.meta.env?.VITE_CONTRACT_ADDRESS || contractDetails.address;
 
 class BlockchainService {
   constructor() {
@@ -41,7 +41,7 @@ class BlockchainService {
   // Read-only RPC fallback provider (works even without MetaMask installed)
   getReadOnlyContract() {
     if (this.contract) return this.contract;
-    const rpcUrl = contractDetails.networkUrl || 'http://127.0.0.1:8545';
+    const rpcUrl = import.meta.env?.VITE_RPC_URL || contractDetails.networkUrl || 'http://127.0.0.1:8545';
     const fallbackProvider = new ethers.providers.JsonRpcProvider(rpcUrl);
     return new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, fallbackProvider);
   }
